@@ -1,0 +1,29 @@
+name: Local site quality
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  local-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+      - run: bash scripts/agent-check.sh
+      - name: Install isolated browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/zoe-browser-tools" --no-save --ignore-scripts @playwright/test@1.66.1
+          "$RUNNER_TEMP/zoe-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check pages and interactions
+        run: |
+          PLAYWRIGHT_TEST_MODULE="$RUNNER_TEMP/zoe-browser-tools/node_modules/@playwright/test" node scripts/browser-check.cjs

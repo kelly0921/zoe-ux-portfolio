@@ -17,13 +17,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
-# Already missing on master when this check was added. Reported on every run, not hidden.
-# Remove an entry once the site is fixed.
-KNOWN_MISSING = {
-    "/contactform/contactform.js",
-    "/lib/ionicons/css/ionicons.min.css",
-    "/images/metrohacks/metrohacks.jpg",  # the file is METROHACKS.jpg
-}
+# No known missing local files remain after the browser baseline follow-up.
+KNOWN_MISSING = set()
 
 
 class References(HTMLParser):
