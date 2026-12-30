@@ -1,3 +1,7 @@
+# Current browser baseline repair
+
+The [browser baseline follow-up](browser-baseline-followup.md) records the active repair and acceptance plan. The original findings below are retained as migration history; missing local references and shared-script startup errors have been patched. Hosted browser acceptance is pending.
+
 # Workspace notes for Claude and Codex
 
 Detailed context behind the short [AGENTS.md](../../AGENTS.md). This repository is

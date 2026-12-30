@@ -75,6 +75,7 @@ $(document).ready(function() {
   var typed = $(".typed");
 
   $(function() {
+    if (!typed.length || typeof $.fn.typed !== "function") return;
     typed.typed({
       strings: ["Zoe Lu", "a UI/UX Designer", "Empathetic", "Creative", "Collaborative"],
       typeSpeed: 100,
@@ -103,6 +104,7 @@ function showSlides(n) {
   let i;
   let slides = document.getElementsByClassName("mySlides");
   let dots = document.getElementsByClassName("dot");
+  if (!slides.length) return;
   if (n > slides.length) {slideIndex = 1}
   if (n < 1) {slideIndex = slides.length}
   for (i = 0; i < slides.length; i++) {
@@ -112,7 +114,7 @@ function showSlides(n) {
     dots[i].className = dots[i].className.replace(" active", "");
   }
   slides[slideIndex-1].style.display = "block";
-  dots[slideIndex-1].className += " active";
+  if (dots[slideIndex-1]) dots[slideIndex-1].className += " active";
 }
 
   // ========================================================================= //
@@ -120,7 +122,7 @@ function showSlides(n) {
   // ========================================================================= //
 
 
-  $('.services-carousel').owlCarousel({
+  if ($('.services-carousel').length && typeof $.fn.owlCarousel === "function") $('.services-carousel').owlCarousel({
       autoplay: true,
       loop: true,
       margin: 20,
@@ -135,6 +137,7 @@ function showSlides(n) {
   // ========================================================================= //
 
   var magnifPopup = function() {
+    if (!$('.popup-img').length || typeof $.fn.magnificPopup !== "function") return;
     $('.popup-img').magnificPopup({
       type: 'image',
       removalDelay: 300,
@@ -171,6 +174,7 @@ function showSlides(n) {
 // ========================================================================= //
 $(window).load(function(){
 
+  if (!$('.portfolio-container').length || typeof $.fn.isotope !== "function") return;
   var portfolioIsotope = $('.portfolio-container').isotope({
     itemSelector: '.portfolio-thumbnail',
     layoutMode: 'fitRows'
@@ -188,6 +192,9 @@ $(window).load(function(){
 // ========================================================================= //
 //  Swiper
 // ========================================================================= //
-const swiper = new Swiper('.swiper-container', {
-  loop: false,
-});
+(function() {
+  var carousel = document.querySelector('.swiper-container');
+  if (carousel && typeof window.Swiper === "function" && !carousel.swiper) {
+    new window.Swiper(carousel, { loop: false });
+  }
+})();
