@@ -53,10 +53,15 @@ async function main() {
           const viewer = page.locator('.slide-viewer');
           await viewer.getByRole('button', { name: 'Next slide', exact: true }).click();
           await expect(viewer.locator('.slide-count')).toHaveText('2 / 27');
-          await viewer.getByRole('button', { name: 'View slides full screen', exact: true }).click();
-          await expect(page.locator('.slide-lightbox')).toBeVisible();
-          await page.getByRole('button', { name: 'Close full screen', exact: true }).click();
-          await expect(page.locator('.slide-lightbox')).toBeHidden();
+          const expand = viewer.locator('.slide-expand');
+          if (width <= 991) {
+            await expand.click();
+            await expect(page.locator('.slide-lightbox')).toBeVisible();
+            await page.getByRole('button', { name: 'Close full screen', exact: true }).click();
+            await expect(page.locator('.slide-lightbox')).toBeHidden();
+          } else {
+            await expect(expand).toBeHidden();
+          }
         }
         assert.deepEqual(errors, [], `${name} script errors at ${width}px`);
         console.log(`PASS ${width}px ${name}`);
@@ -64,7 +69,7 @@ async function main() {
       }
       await context.close();
     }
-    console.log('PASS: 26 local page/viewport checks, 13 mobile menus and slide viewer at both widths. External services blocked.');
+    console.log('PASS: 26 local page/viewport checks, 13 mobile menus and slide navigation at both widths, and phone-only full-screen controls. External services blocked.');
   } finally {
     if (browser) await browser.close();
     server.kill('SIGTERM');
