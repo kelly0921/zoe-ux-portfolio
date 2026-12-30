@@ -41,3 +41,58 @@ The default branch is `master`; there is no `main`.
 | `remove-hotjar` | `c9efd6458628c1f81baef65536929ba2d8e4d155` | Fully contained in `master`, which is 18 commits ahead. |
 
 No branch holds work that is missing from `master`.
+
+## Hosting facts
+
+- The repository's homepage field is `https://zoe-lu-portfolio.netlify.app/`. No hosting
+  file is committed, so all settings are in the Netlify dashboard, which was not inspected.
+- GitHub shows no checks, deployments or branch protection on `master`. That does not rule
+  out automatic deploys, so assume a push to `master` publishes the site.
+- If Netlify publishes the repository root, which fits a site with no build step, merging
+  also makes `AGENTS.md`, `docs/` and `scripts/` reachable by URL. They are already public here.
+- Commits in this migration and the PR title carry `[skip ci]`. Netlify
+  [skips a push](https://www.netlify.com/blog/2018/10/08/get-more-control-over-netlify-continuous-deployment-with-deploy-skipping.md)
+  whose last commit has that tag, and a
+  [forum answer](https://answers.netlify.com/t/skip-ci-in-commit-message-should-prevent-ci-that-runs-on-pr/135971)
+  says previews follow the PR title. Keep the tag in the merge commit to avoid a redeploy.
+
+## Known problems on `master`
+
+Found during this migration and left unfixed on purpose:
+
+- Every page loads `lib/ionicons/css/ionicons.min.css` and `contactform/contactform.js`,
+  and neither file is in the repository.
+- `metrohacks.html` asks for `metrohacks.jpg`, but the file is `METROHACKS.jpg`. It is
+  missing on any server that treats upper and lower case as different.
+- `js/main.js` runs its slideshow code on all 13 pages, but none has a slideshow, so each
+  logs an error and the image pop-up setup after it never runs.
+- The 12 case study pages also log `Swiper is not defined`, or `Identifier 'swiper' has
+  already been declared` on three of them. Six log that `typed` and `isotope` are missing.
+- `band`, `bbqfestival`, `calendar`, `metrohacks`, `soundsculpt` and `walldecor` are not
+  linked from any page. Whether that is intended is a question for Zoe.
+
+The check prints the missing files on every run and fails only on new ones.
+
+## Verified results
+
+Linux cloud container, Python 3.13.18, 2026-12-29 (2026-12-30 UTC):
+
+| Command | Result |
+| --- | --- |
+| `bash scripts/agent-check.sh` | Passed in a clean clone: 13 pages and 135 other local files served, 3 known missing files reported. |
+| Same check with a broken image, a broken section link and an extra slide (then reverted) | Failed on all three, as intended. |
+| One-off headless Chrome pass, all 13 pages at 1280 and 390 px wide | Rendered without sideways scrolling. Slide viewer (House IQ) and phone menu worked. Only the errors listed above. Not part of the check script. |
+
+Not verified: Windows, Safari or Firefox, animation quality, Google Fonts and Font Awesome
+(blocked in the container), external links, and the live site.
+
+## Continue from here
+
+1. `git fetch origin`, then branch from current `master`. Confirm nobody else is writing to
+   the branch you pick.
+2. Run `bash scripts/agent-check.sh`. On Windows use Git Bash with `python3` available.
+3. Edit the page or stylesheet, then preview with `python3 -m http.server 4173 --bind 127.0.0.1`.
+4. Run the check again, look at the changed pages at both widths, and open a PR against `master`.
+5. Good first fixes are the known problems above. Remove a file from `KNOWN_MISSING` in the
+   check when it is fixed.
+6. Update this file only when a branch, check or hosting fact changes.
