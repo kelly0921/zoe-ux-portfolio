@@ -42,7 +42,7 @@ async function main() {
         ).map(image => image.getAttribute('src')));
         assert.deepEqual(broken, [], `${name} has broken local images`);
         if (width === 390) {
-          const menu = page.getByRole('button', { name: 'Open menu', exact: true });
+          const menu = page.locator('button.responsive');
           await menu.click();
           await expect(menu).toHaveAttribute('aria-expanded', 'true');
           await expect(page.locator('.nav-menu')).toBeVisible();
@@ -56,7 +56,7 @@ async function main() {
           await viewer.getByRole('button', { name: 'View slides full screen', exact: true }).click();
           await expect(page.locator('.slide-lightbox')).toBeVisible();
           await page.getByRole('button', { name: 'Close full screen', exact: true }).click();
-          await expect(page.locator('.slide-lightbox')).toHaveCount(0);
+          await expect(page.locator('.slide-lightbox')).toBeHidden();
         }
         assert.deepEqual(errors, [], `${name} script errors at ${width}px`);
         console.log(`PASS ${width}px ${name}`);

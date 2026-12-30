@@ -187,7 +187,7 @@ $(window).load(function(){
     portfolioIsotope.isotope({ filter: $(this).data('filter') });
   });
 
-})
+});
 
 // ========================================================================= //
 //  Swiper
